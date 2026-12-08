@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel OBD-II</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+    --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+    --series-5: #e87ba4; --series-7: #4a3aa7; --series-8: #e34948;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #fff; --ink2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+      --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+      --series-5: #d55181; --series-7: #9085e9; --series-8: #e66767;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #fff; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-7: #9085e9; --series-8: #e66767;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  a { color: var(--ink2); }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  select, input, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  input { width: 90px; }
+  input.wide { width: 200px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--series-1); border-color: transparent; color: #fff; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  label.f { display: inline-flex; gap: 6px; align-items: center; color: var(--ink2); font-size: 13px; }
+  #status { color: var(--ink2); font-size: 13px; margin: 4px 0 12px; min-height: 1.4em; }
+  details { margin-bottom: 12px; }
+  summary { cursor: pointer; color: var(--ink2); font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpi, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi .v { font-size: 28px; font-weight: 600; line-height: 1.15; }
+  .kpi .v small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+  .kpi .l { font-size: 12px; color: var(--ink2); }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 14px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+  .card h2 i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .card p { margin: 0 0 6px; font-size: 12px; color: var(--ink2); }
+  .plot { position: relative; height: 190px; }
+  .plot canvas { display: block; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .tip span { color: var(--ink2); margin-left: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink2); font-weight: 500; }
+  .tablewrap { overflow-x: auto; }
+  .note { color: var(--ink2); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Painel OBD-II · Grand Vitara</h1>
+    <span class="note"><a href="scanner.html">Scanner de códigos (ler/apagar)</a></span>
+  </header>
+
+  <div class="bar">
+    <label class="f">Fonte
+      <select id="source">
+        <option value="sim">Simulador (sem carro)</option>
+        <option value="ble">Bluetooth BLE (Vgate)</option>
+        <option value="server">Servidor Node</option>
+      </select>
+    </label>
+    <input id="serverUrl" class="wide" placeholder="http://localhost:3000" hidden aria-label="URL do servidor Node">
+    <button id="btnStart" class="primary">Iniciar</button>
+    <button id="btnReset">Zerar viagem</button>
+    <button id="btnCsv">Exportar CSV</button>
+    <label class="f">Janela
+      <select id="win"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="300">5 min</option></select>
+    </label>
+  </div>
+  <div id="status">Pronto. Escolha a fonte e clique em Iniciar.</div>
+
+  <details>
+    <summary>Parâmetros do motor (afetam a estimativa de consumo)</summary>
+    <div class="bar" style="margin-top:8px">
+      <label class="f">Cilindrada (L) <input id="cDisp" type="number" step="0.1" value="2.0"></label>
+      <label class="f">Rend. volumétrico <input id="cVe" type="number" step="0.05" value="0.75"></label>
+      <label class="f">Rel. ar/comb. <input id="cAfr" type="number" step="0.1" value="13.8"></label>
+      <label class="f">Densidade (g/L) <input id="cDens" type="number" step="5" value="750"></label>
+    </div>
+    <p class="note">Sem sensor MAF, o consumo é estimado pela pressão do coletor (MAP) e rendimento volumétrico. Vale como tendência, não como medição exata: calibre ajustando o rendimento até o L/100 km médio bater com o do abastecimento.
+      Gasolina brasileira (E27): ar/comb. ≈ 13,8. Etanol: ≈ 9,0, densidade ≈ 790.</p>
+  </details>
+
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi"><div class="v" id="kSpeed">—</div><div class="l">Velocidade (km/h)</div></div>
+    <div class="kpi"><div class="v" id="kRpm">—</div><div class="l">Rotação (rpm)</div></div>
+    <div class="kpi"><div class="v" id="kAcc">—</div><div class="l">Aceleração (m/s²)</div></div>
+    <div class="kpi"><div class="v" id="kInst">—</div><div class="l" id="kInstL">Consumo instantâneo</div></div>
+    <div class="kpi"><div class="v" id="kAvg">—</div><div class="l">Consumo médio (L/100 km)</div></div>
+    <div class="kpi"><div class="v" id="kDist">—</div><div class="l">Distância (km)</div></div>
+    <div class="kpi"><div class="v" id="kFuel">—</div><div class="l">Combustível gasto (L)</div></div>
+    <div class="kpi"><div class="v" id="kTemp">—</div><div class="l">Temp. motor (°C)</div></div>
+  </section>
+
+  <section class="charts" aria-label="Gráficos">
+    <div class="card"><h2><i style="background:var(--series-1)"></i>Velocidade</h2><p>km/h</p><div class="plot" id="chSpeed"></div></div>
+    <div class="card"><h2><i style="background:var(--series-2)"></i>Rotação</h2><p>rpm</p><div class="plot" id="chRpm"></div></div>
+    <div class="card"><h2><i style="background:var(--series-3)"></i>Aceleração</h2><p>m/s² (positivo = acelerando, negativo = freando)</p><div class="plot" id="chAcc"></div></div>
+    <div class="card"><h2><i style="background:var(--series-4)"></i>Consumo instantâneo</h2><p>L/h estimado</p><div class="plot" id="chLph"></div></div>
+    <div class="card"><h2><i style="background:var(--series-5)"></i>Consumo por distância</h2><p>L/100 km (só acima de 5 km/h)</p><div class="plot" id="chL100"></div></div>
+    <div class="card"><h2><i style="background:var(--series-7)"></i>Acelerador</h2><p>% de abertura da borboleta</p><div class="plot" id="chTps"></div></div>
+    <div class="card"><h2><i style="background:var(--series-8)"></i>Temperatura do motor</h2><p>°C</p><div class="plot" id="chTemp"></div></div>
+    <div class="card"><h2><i style="background:var(--series-1)"></i>Marchas: velocidade × rotação</h2><p>cada faixa de pontos é uma marcha</p><div class="plot" id="chGear"></div></div>
+  </section>
+
+  <section class="card" style="margin-bottom:12px">
+    <h2>Arrancadas</h2>
+    <p>Medidas automaticamente: parado (≤ 2 km/h) até a velocidade-alvo.</p>
+    <table><thead><tr><th>Marca</th><th>Última</th><th>Melhor</th></tr></thead>
+      <tbody>
+        <tr><td>0–60 km/h (s)</td><td id="t60">—</td><td id="b60">—</td></tr>
+        <tr><td>0–100 km/h (s)</td><td id="t100">—</td><td id="b100">—</td></tr>
+        <tr><td>Maior aceleração (m/s²)</td><td colspan="2" id="maxAcc" style="text-align:right">—</td></tr>
+        <tr><td>Maior frenagem (m/s²)</td><td colspan="2" id="maxBrk" style="text-align:right">—</td></tr>
+        <tr><td>Velocidade máxima (km/h)</td><td colspan="2" id="maxSpd" style="text-align:right">—</td></tr>
+      </tbody></table>
+  </section>
+
+  <details class="card">
+    <summary>Tabela das últimas amostras</summary>
+    <div class="tablewrap"><table><thead><tr><th>Hora</th><th>km/h</th><th>rpm</th><th>m/s²</th><th>L/h</th><th>L/100km</th><th>TPS %</th><th>°C</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+  </details>
+  <details><summary>Log do adaptador</summary><pre id="log" class="note" style="max-height:160px;overflow:auto"></pre></details>
+</main>
+
+<script src="js/pids.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ble.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
