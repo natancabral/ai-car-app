@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, Vie
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Found, SavedDevice, Status } from '../obd/types';
 import { t } from '../i18n';
+import { playIgnition } from '../ignition';
 import { Logo } from '../ui/Logo';
 import { C } from '../ui/theme';
 
@@ -61,7 +62,7 @@ export function ConnectScreen({ status, message, found, onScan, onConnect, onSim
         </Pressable>
       ) : null}
 
-      <Pressable disabled={busy} onPress={onScan} style={({ pressed }) => [{ opacity: pressed || busy ? 0.7 : 1 }]}>
+      <Pressable disabled={busy} onPress={() => { playIgnition(); onScan(); }} style={({ pressed }) => [{ opacity: pressed || busy ? 0.7 : 1 }]}>
         <LinearGradient colors={[C.cyan, C.blue]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.btn}>
           {busy ? <ActivityIndicator color="#04121a" /> : null}
           <Text style={s.btnTxt}>{status === 'scanning' ? t('connect.searching') : busy && !target ? message : t('connect.scan')}</Text>
@@ -73,7 +74,7 @@ export function ConnectScreen({ status, message, found, onScan, onConnect, onSim
         <Text style={{ color: C.dim, fontSize: 11, marginTop: 2 }}>{t('connect.historySub')}</Text>
       </Pressable>
 
-      <Pressable disabled={busy} onPress={onSim} hitSlop={10} style={s.simLink}>
+      <Pressable disabled={busy} onPress={() => { playIgnition(); onSim(); }} hitSlop={10} style={s.simLink}>
         <Text style={s.simTxt}>{t('connect.simulate')}</Text>
       </Pressable>
 
