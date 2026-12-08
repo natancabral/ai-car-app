@@ -9,14 +9,15 @@
     "backgroundColor": "#07090f",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.natancabral.dashmind",
+      "bundleIdentifier": "com.natancabral.dashmind.dev",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "Connect to your car’s OBD-II adapter."
       },
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "appleTeamId": "L283B57248"
     },
     "android": {
-      "package": "com.natancabral.dashmind",
+      "package": "com.natancabral.dashmind.dev",
       "adaptiveIcon": {
         "backgroundColor": "#07090f",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -41,9 +42,12 @@
       [
         "react-native-ble-plx",
         {
-          "isBackgroundEnabled": false,
+          "isBackgroundEnabled": true,
           "neverForLocation": true,
-          "bluetoothAlwaysPermission": "Connect to your car’s OBD-II adapter."
+          "bluetoothAlwaysPermission": "Connect to your car’s OBD-II adapter.",
+          "modes": [
+            "central"
+          ]
         }
       ],
       "expo-sqlite",
@@ -67,6 +71,18 @@
         }
       ],
       "expo-audio"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d5599b68-7f7e-4639-9a85-402a298c5e49"
+      }
+    },
+    "owner": "natancabral.dev",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d5599b68-7f7e-4639-9a85-402a298c5e49"
+    }
   }
 }
