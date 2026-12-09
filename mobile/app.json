@@ -70,7 +70,14 @@
           ]
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      [
+        "./plugins/withCarApp",
+        {
+          "carplayEntitlement": "driving-task",
+          "androidAutoCategory": "iot"
+        }
+      ]
     ],
     "extra": {
       "eas": {

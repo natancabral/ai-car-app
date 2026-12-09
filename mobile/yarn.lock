@@ -1095,6 +1095,13 @@
   resolved "https://registry.npmjs.org/@isaacs/ttlcache/-/ttlcache-1.4.1.tgz"
   integrity sha512-RQgQ4uQ+pLbqXfOmieB91ejmLwvSgv9nLx6sT6sD83s7umBypgg+OIBOBbEUiJXrfpnp9j0mRhYYdzp9uqq3lA==
 
+"@iternio/react-native-auto-play@^0.10.5":
+  version "0.10.5"
+  resolved "https://registry.npmjs.org/@iternio/react-native-auto-play/-/react-native-auto-play-0.10.5.tgz#8378634a3f755f4d06dc038ad20763c1e6c44205"
+  integrity sha512-68C+241yENEPvEuzmTHvUpkBSlAKt9wTvjPqmeOz4pCpH4nZZ446RKcfab8MqB1j2mC/2b/1giRkAoHcHneqyg==
+  dependencies:
+    react-native-uuid "^2.0.3"
+
 "@jest/schemas@^29.6.3":
   version "29.6.3"
   resolved "https://registry.npmjs.org/@jest/schemas/-/schemas-29.6.3.tgz"
@@ -3452,6 +3459,11 @@ negotiator@~0.6.4:
   resolved "https://registry.npmjs.org/negotiator/-/negotiator-0.6.4.tgz"
   integrity sha512-myRT3DiWPHqho5PrJaIRyaMv2kgYf0mUVgBNOYMuCH5Ki1yEiQaf/ZJuQ62nvpc44wL5WDbTX7yGJi1Neevw8w==
 
+nitro-core@0.37.2:
+  version "0.37.2"
+  resolved "https://registry.npmjs.org/nitro-core/-/nitro-core-0.37.2.tgz#5886030db1028869767dec5c142e38f0e58ae964"
+  integrity sha512-dhagikz9VXXzfidRH/vPNJfYWPmTBArDOo9wE/wEqeERU9C8uRWz9YccOyNUOvADccPAZq319yzhDMoJ9excSQ==
+
 node-fetch@^2.7.0:
   version "2.7.0"
   resolved "https://registry.npmjs.org/node-fetch/-/node-fetch-2.7.0.tgz"
@@ -3748,6 +3760,13 @@ react-native-ble-plx@^3.5.1:
   resolved "https://registry.npmjs.org/react-native-ble-plx/-/react-native-ble-plx-3.5.1.tgz"
   integrity sha512-SxksmrUt9jG6DOarrrdkb5c/HBLSfZOKauo/9VQSSi3WJA4bmF78GkrtXrgSoGNk0m1ksacFTjB5DuL39xZq/g==
 
+react-native-nitro-modules@^0.37.2:
+  version "0.37.2"
+  resolved "https://registry.npmjs.org/react-native-nitro-modules/-/react-native-nitro-modules-0.37.2.tgz#fa224c44b2e63c6de2ac5db53361c0bed5b4e596"
+  integrity sha512-Odnrq/p6/q0R01qZlkqeXu9VHHMuGEnZZmyxMvehEu6QiACNHhBCmAHgyBDqOSo9Lb3G0TscFAT+HG0uxsR/GA==
+  dependencies:
+    nitro-core "0.37.2"
+
 react-native-svg@15.16.0:
   version "15.16.0"
   resolved "https://registry.npmjs.org/react-native-svg/-/react-native-svg-15.16.0.tgz"
@@ -3755,6 +3774,11 @@ react-native-svg@15.16.0:
   dependencies:
     css-select "^5.1.0"
     css-tree "^1.1.3"
+
+react-native-uuid@^2.0.3:
+  version "2.0.4"
+  resolved "https://registry.npmjs.org/react-native-uuid/-/react-native-uuid-2.0.4.tgz#0c4f345523c5feac0282d3a51fe19887727df988"
+  integrity sha512-LSJNeh559qC17fgVPBsWuTSW/OygFp2dwTcf94IQBLYft5FzIQS9pCsuT36OPvyvDOMb6yiGr6TafaJDnz9PPQ==
 
 react-native-web@^0.21.4:
   version "0.21.4"

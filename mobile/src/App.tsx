@@ -15,6 +15,8 @@ import { buildContext } from './assistant';
 import { C } from './ui/theme';
 import { VoiceAssistant, VoiceButton } from './ui/VoiceAssistant';
 import { useObd } from './useObd';
+import { computeAlerts } from './alerts';
+import { publishCarState } from './car/bridge';
 
 function KeepAwake() {
   useKeepAwake();
@@ -60,6 +62,16 @@ export default function App() {
   // durante a reconexão o painel continua na tela, com um banner
   const live = o.status === 'live' || o.status === 'reconnecting';
   latest.current = { o, live };
+  // tela do carro (CarPlay / Android Auto): lê o estado publicado aqui
+  const { status, sim, sample, dtcs, lastDevice, connectTo } = o;
+  useEffect(() => {
+    publishCarState({
+      status, sim, sample, lastDevice,
+      alerts: status === 'live' || status === 'reconnecting' ? computeAlerts(sample, settings) : [],
+      dtcCount: dtcs ? dtcs.length : null,
+      reconnect: lastDevice ? () => connectTo(lastDevice) : undefined,
+    });
+  }, [status, sim, sample, dtcs, lastDevice, connectTo, settings]);
   const goAi = () => (live ? setTab('ai') : (setSetup(false), setOffline('ai')));
   useEffect(() => {
     if (!live) {

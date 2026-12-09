@@ -4,6 +4,7 @@
   "main": "src/index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
+    "@iternio/react-native-auto-play": "^0.10.5",
     "@react-native-async-storage/async-storage": "2.2.0",
     "base-64": "^1.0.0",
     "expo": "~58.1.1",
@@ -26,6 +27,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-ble-plx": "^3.5.1",
+    "react-native-nitro-modules": "^0.37.2",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4"
   },
@@ -40,6 +42,11 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "build:bundle:ios": "expo run:ios --configuration Release --device",
+    "build:bundle:ios:sim": "expo run:ios --configuration Release",
+    "build:bundle:android": "expo run:android --variant release --device",
+    "build:eas:ios": "eas build --platform ios --profile preview",
+    "build:eas:android": "eas build --platform android --profile preview",
     "web": "expo start --web",
     "test": "node --import tsx --test src/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
